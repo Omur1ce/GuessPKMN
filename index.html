@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GUESS THE POKEMON!</title>
+<meta name="description" content="Emoji quiz: guess the Pokémon!">
+<style>
+  :root{
+    --bg-fallback:#ffd166;
+    --card-bg: rgba(255, 255, 255, 0.75);
+    --card-border: rgba(255,255,255,0.65);
+    --text:#1a1a1a;
+    --accent:#ef476f;   /* lively pink-red */
+    --accent-2:#118ab2; /* bright blue */
+    --ok:#08a045;
+    --err:#d90429;
+    --line:#d9e4ff;
+    --input-bg: rgba(255,255,255,0.85);
+  }
+
+  /* Full-bleed background image with a soft overlay */
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    color: var(--text);
+    background: var(--bg-fallback);
+  }
+  body::before{
+    content:"";
+    position: fixed;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,.35)),
+      url('background.png') center / cover no-repeat fixed;
+    z-index: -2;
+  }
+
+  /* Page layout */
+  .wrap{
+    min-height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 6vh 16px;
+  }
+  .card{
+    width: min(900px, 94vw);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.20);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: clamp(18px, 4vw, 36px);
+  }
+
+  /* Header */
+  .title{
+    display:flex; align-items:center; gap:14px;
+    margin: 0 0 10px;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    font-weight: 900;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+  }
+  .pokeball{
+    width: 38px; height: 38px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, #fff 0 8px, transparent 8px),
+      linear-gradient(#ff3b3b 0 50%, #fff 50% 100%);
+    border: 3px solid #1a1a1a;
+    box-shadow: 0 2px 0 rgba(0,0,0,.15) inset, 0 6px 18px rgba(0,0,0,.15);
+    flex: 0 0 auto;
+  }
+  .subtitle{
+    margin: 0 0 18px;
+    color: #333;
+    font-size: .98rem;
+  }
+  .hr{
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    margin: 10px 0 22px;
+  }
+
+  /* Question blocks */
+  .questions{ display: grid; gap: 18px; }
+  @media (min-width: 720px){
+    .questions{ grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+  }
+  .question{
+    position: relative;
+    background: rgba(255,255,255,.9);
+    border: 1px solid rgba(0,0,0,.06);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.06);
+  }
+  .emoji{
+    font-size: clamp(1.6rem, 3.2vw, 2.2rem);
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .input-wrap{ position: relative; }
+  input[type="text"]{
+    width: 100%;
+    padding: 12px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,.12);
+    background: var(--input-bg);
+    color: #111;
+    font-size: 1rem;
+    outline: none;
+  }
+  input[type="text"]:focus{
+    border-color: var(--accent-2);
+    box-shadow: 0 0 0 3px rgba(17,138,178,.20);
+  }
+  .msg{ min-height: 1.25em; margin-top: 8px; font-weight: 600; }
+  .ok{ color: var(--ok); }
+  .err{ color: var(--err); }
+
+  /* Autocomplete dropdown */
+  .ac-list{
+    position:absolute; left:0; right:0; top:100%;
+    z-index: 20;
+    margin-top: 6px; max-height: 240px; overflow:auto;
+    background: #ffffff;
+    border: 1px solid rgba(0,0,0,.12);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.15);
+  }
+  .ac-item{
+    padding: 10px 12px; cursor: pointer;
+    display:flex; gap:8px; align-items:center;
+    color:#111;
+  }
+  .ac-item:hover, .ac-item[aria-selected="true"]{ background: #f3f8ff; }
+  .dex{ opacity:.7; font-variant-numeric: tabular-nums; min-width:3ch; }
+
+  .hide{ display:none; }
+  .footer{
+    text-align:center;
+    margin-top: 20px;
+    font-size: .9rem;
+    color:#333;
+  }
+  .footer a{ color: var(--accent-2); text-decoration: none; }
+  .footer a:hover{ text-decoration: underline; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card" role="main">
+      <h1 class="title"><span class="pokeball" aria-hidden="true"></span> GUESS THE POKEMON!</h1>
+      <p class="subtitle">Type to search the Pokédex and pick the correct name for each emoji puzzle. Press <strong></strong> or select from the dropdown to check your answer.</p>
+      <div class="hr" aria-hidden="true"></div>
+
+      <section id="questions" class="questions" aria-live="polite">
+        <!-- questions render here -->
+      </section>
+
+         </main>
+  </div>
+
+<script>
+const msDay = 24*60*60*1000;
+
+const normalize = s => s.toLowerCase().normalize("NFKD")
+  .replace(/[\u0300-\u036f]/g,"")
+  .replace(/[^a-z0-9]+/g,"")
+  .trim();
+
+function parseNamesTxt(text){
+  const lines = text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const rows = [];
+  for (const line of lines){
+    if (/^number\b/i.test(line) || /^name\b/i.test(line)) continue;
+    const parts = line.split(/\s+/);
+    const num = parts.shift();
+    const name = parts.join(' ');
+    if (num && name) rows.push({ num, name });
+  }
+  return rows;
+}
+
+function pad3(n){ return String(n).padStart(3,'0'); }
+
+function getDayIndex(len){
+  const now = new Date();
+  const day = Math.floor(now.getTime()/msDay);
+  return len ? (day % len) : 0;
+}
+
+function nextMidnightCountdown(){
+  const now = new Date();
+  const midnight = new Date(now);
+  midnight.setHours(24,0,0,0);
+  const diff = midnight - now;
+  const h = Math.floor(diff/3600000);
+  const m = Math.floor((diff%3600000)/60000);
+  const s = Math.floor((diff%60000)/1000);
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+/* ==== sprite existence helper ==== */
+function spriteExists(path) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = path + "?cache=" + Math.random();
+  });
+}
+
+/* ==== find today's valid Pokémon (with sprite) ==== */
+async function findValidPokemon(dex) {
+  const dayIndex = getDayIndex(dex.length);
+  const tried = new Set();
+  let idx = dayIndex;
+
+  while (tried.size < dex.length) {
+    const mon = dex[idx];
+    const path = `sprites/${pad3(mon.num)}.png`;
+    console.log("Trying sprite for", mon.num, mon.name, "→", path);
+
+    const exists = await spriteExists(path);
+    if (exists) {
+      console.log("Found valid sprite:", path);
+      return mon;
+    }
+
+    tried.add(idx);
+    idx = Math.floor(Math.random() * dex.length);
+  }
+
+  return null;
+}
+
+/* ====== Autocomplete ====== */
+function attachAutocomplete(input, list, options, onPick){
+  let items = []; let activeIndex = -1;
+
+  function close(){ list.classList.add('hide'); list.innerHTML=''; activeIndex=-1; }
+  function open(){ list.classList.remove('hide'); }
+
+  function render(){
+    list.innerHTML = '';
+    items.forEach((opt, idx)=>{
+      const div = document.createElement('div');
+      div.className = 'ac-item';
+      div.setAttribute('role','option');
+      div.setAttribute('aria-selected', idx===activeIndex ? 'true':'false');
+      div.innerHTML = `<span class="dex">#${opt.num}</span><span>${opt.name}</span>`;
+      div.addEventListener('mousedown', e=>{ e.preventDefault(); pick(idx); });
+      list.appendChild(div);
+    });
+    items.length ? open() : close();
+  }
+
+  function filter(){
+    const q = normalize(input.value);
+    if (!q){ close(); return; }
+    const starts = [], contains = [];
+    for (const o of options){
+      const n = normalize(o.name);
+      if (n.startsWith(q)) starts.push(o);
+      else if (n.includes(q)) contains.push(o);
+    }
+    items = [...starts, ...contains].slice(0, 8);
+    activeIndex = items.length ? 0 : -1;
+    render();
+  }
+
+  function pick(idx){
+    const opt = items[idx]; if (!opt) return;
+    input.value = opt.name; close(); onPick(opt.name);
+  }
+
+  input.addEventListener('input', filter);
+  input.addEventListener('focus', filter);
+  input.addEventListener('blur', ()=> setTimeout(close, 100));
+  input.addEventListener('keydown', e=>{
+    if (list.classList.contains('hide')) return;
+    if (e.key==='ArrowDown'){ e.preventDefault(); if (activeIndex<items.length-1) activeIndex++; render(); }
+    else if (e.key==='ArrowUp'){ e.preventDefault(); if (activeIndex>0) activeIndex--; render(); }
+    else if (e.key==='Enter'){ e.preventDefault(); if (activeIndex>=0) pick(activeIndex); }
+    else if (e.key==='Escape'){ close(); }
+  });
+}
+
+/* ====== Game boot ====== */
+async function main(){
+  const imgEl = document.getElementById('pokeImg');
+  const ansEl = document.getElementById('answer');
+  const msgEl = document.getElementById('msg');
+  const listEl = document.getElementById('acList');
+  const dateTag = document.getElementById('dateTag');
+  const streakEl = document.getElementById('streak');
+  const countdownEl = document.getElementById('countdown');
+
+  // Load Pokédex
+  let dex = [];
+  try{
+    const res = await fetch('names.txt');
+    dex = parseNamesTxt(await res.text());
+  } catch(e){
+    console.warn('Could not load names.txt', e);
+  }
+  console.log("Dex length:", dex.length);
+  if (!dex.length){
+    msgEl.textContent = 'Could not load Pokédex.';
+    msgEl.className = 'msg err';
+    return;
+  }
+
+  // Find today’s Pokémon that actually has a sprite
+  const today = await findValidPokemon(dex);
+
+  if (!today) {
+    msgEl.textContent = "Error: No valid sprites found.";
+    msgEl.className = "msg err";
+    return;
+  }
+
+  // Render date & sprite
+  const todayStr = new Date().toLocaleDateString(undefined, { year:'numeric', month:'short', day:'2-digit' });
+  dateTag.textContent = todayStr;
+
+  const spritePath = `sprites/${pad3(today.num)}.png`;
+  console.log("Using sprite:", spritePath);
+  imgEl.src = spritePath;
+  imgEl.alt = today.name;
+
+  // Validation
+  function check(){
+    const value = normalize(ansEl.value);
+    if (!value){ msgEl.textContent=''; msgEl.className='msg'; return; }
+    const correct = normalize(today.name) === value;
+    msgEl.textContent = correct ? '✅ Correct!' : '❌ Try again';
+    msgEl.className = 'msg ' + (correct ? 'ok' : 'err');
+    if (correct) updateStreak();
+  }
+
+  attachAutocomplete(ansEl, listEl, dex, () => check());
+  ansEl.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  ansEl.addEventListener('change', check);
+
+  // Streak logic
+  const key = 'daily_pokepic';
+  function getDateKey(d=new Date()){
+    const copy = new Date(d); copy.setHours(0,0,0,0);
+    return String(Math.floor(copy.getTime()/msDay));
+  }
+  function updateStreak(){
+    const data = JSON.parse(localStorage.getItem(key) || '{"streak":0,"lastSolved":null}');
+    const todayKey = getDateKey();
+    if (data.lastSolved === todayKey) { streakEl.textContent = data.streak; return; }
+    const yesterdayKey = String(Number(todayKey) - 1);
+    const newStreak = (data.lastSolved === yesterdayKey) ? (data.streak + 1) : 1;
+    localStorage.setItem(key, JSON.stringify({ streak: newStreak, lastSolved: todayKey }));
+    streakEl.textContent = newStreak;
+  }
+  (function initStreak(){
+    const data = JSON.parse(localStorage.getItem(key) || '{"streak":0,"lastSolved":null}');
+    streakEl.textContent = data.streak || 0;
+  })();
+
+  function tick(){
+    countdownEl.textContent = nextMidnightCountdown();
+    requestAnimationFrame(()=>setTimeout(tick, 250));
+  }
+  tick();
+}
+
+main();
+</script>
+
+</body>
+</html>
